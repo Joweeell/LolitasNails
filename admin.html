@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LolitasNails — Panel Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --accent: #C9A0B8;
+      --accent-dark: #9e6d8a;
+      --text: #1a1a1a;
+      --text-secondary: #6b6b6b;
+      --border: #e8e4e6;
+      --bg: #fdfbfc;
+      --bg-secondary: #f8f4f6;
+      --white: #fff;
+      --radius: 10px;
+      --font: 'Inter', system-ui, sans-serif;
+    }
+    body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+
+    /* Login */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .login-box {
+      background: var(--white);
+      border: 0.5px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+    }
+    .login-logo { font-size: 32px; color: var(--accent); margin-bottom: 1rem; }
+    .login-box h1 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+    .login-box p { font-size: 13px; color: var(--text-secondary); margin-bottom: 2rem; }
+    .login-box input {
+      width: 100%;
+      padding: 11px 14px;
+      font-family: var(--font);
+      font-size: 14px;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      outline: none;
+      margin-bottom: 12px;
+      transition: border-color 0.15s;
+    }
+    .login-box input:focus { border-color: var(--accent); }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.88; }
+    .btn-sm {
+      padding: 7px 14px;
+      font-size: 12px;
+      width: auto;
+      border-radius: 7px;
+    }
+    .btn-danger { background: #e74c3c; }
+    .btn-secondary { background: var(--bg-secondary); color: var(--text); border: 0.5px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--accent); opacity: 1; }
+    .error-msg { font-size: 12px; color: #e74c3c; margin-top: 8px; }
+
+    /* Panel */
+    .panel { display: none; }
+    .topbar {
+      background: var(--white);
+      border-bottom: 0.5px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-logo { font-size: 20px; color: var(--accent); }
+    .topbar h1 { font-size: 15px; font-weight: 600; }
+    .topbar span { font-size: 12px; color: var(--text-secondary); }
+
+    .content { max-width: 800px; margin: 0 auto; padding: 2rem; }
+
+    .section-card {
+      background: var(--white);
+      border: 0.5px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+    .section-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 0.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .section-header h2 { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .section-header i { color: var(--accent); }
+    .section-body { padding: 1.5rem; }
+
+    /* Servicios */
+    .service-row {
+      display: grid;
+      grid-template-columns: 1fr 120px 100px auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .service-row input {
+      padding: 8px 10px;
+      font-family: var(--font);
+      font-size: 13px;
+      border: 0.5px solid var(--border);
+      border-radius: 7px;
+      outline: none;
+      transition: border-color 0.15s;
+      width: 100%;
+    }
+    .service-row input:focus { border-color: var(--accent); }
+    .remove-btn {
+      background: none;
+      border: none;
+      color: #ccc;
+      cursor: pointer;
+      font-size: 18px;
+      padding: 4px;
+      transition: color 0.15s;
+    }
+    .remove-btn:hover { color: #e74c3c; }
+
+    /* Horarios */
+    .horarios-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .hora-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-secondary);
+      border: 0.5px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 13px;
+    }
+    .hora-chip button {
+      background: none;
+      border: none;
+      color: #ccc;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 0;
+      transition: color 0.15s;
+    }
+    .hora-chip button:hover { color: #e74c3c; }
+    .add-hora {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .add-hora input {
+      padding: 7px 10px;
+      font-family: var(--font);
+      font-size: 13px;
+      border: 0.5px solid var(--border);
+      border-radius: 7px;
+      outline: none;
+      width: 120px;
+    }
+
+    /* Textos */
+    .text-field { margin-bottom: 14px; }
+    .text-field label { font-size: 12px; color: var(--text-secondary); font-weight: 500; display: block; margin-bottom: 6px; }
+    .text-field input, .text-field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      font-family: var(--font);
+      font-size: 13px;
+      border: 0.5px solid var(--border);
+      border-radius: 7px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .text-field input:focus, .text-field textarea:focus { border-color: var(--accent); }
+    .text-field textarea { resize: vertical; min-height: 70px; }
+
+    .save-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--white);
+      border-top: 0.5px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .save-bar p { font-size: 13px; color: var(--text-secondary); }
+    .save-status { font-size: 12px; color: var(--accent); font-weight: 500; }
+
+    .toast {
+      position: fixed;
+      top: 1.5rem; right: 1.5rem;
+      background: #1a1a1a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Login -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-box">
+    <div class="login-logo"><i class="ti ti-shield-lock"></i></div>
+    <h1>Panel Admin</h1>
+    <p>LolitasNails — Acceso restringido</p>
+    <input type="password" id="passInput" placeholder="Contraseña" onkeydown="if(event.key==='Enter') login()">
+    <button class="btn" onclick="login()">Entrar</button>
+    <p class="error-msg" id="loginError"></p>
+  </div>
+</div>
+
+<!-- Panel -->
+<div class="panel" id="panel">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo"><i class="ti ti-sparkles"></i></div>
+      <div>
+        <h1>Panel Admin</h1>
+        <span>LolitasNails</span>
+      </div>
+    </div>
+    <button class="btn btn-sm btn-secondary" onclick="logout()"><i class="ti ti-logout"></i> Salir</button>
+  </div>
+
+  <div class="content">
+
+    <!-- Textos -->
+    <div class="section-card">
+      <div class="section-header">
+        <h2><i class="ti ti-text-size"></i> Textos de la página</h2>
+      </div>
+      <div class="section-body">
+        <div class="text-field">
+          <label>Título principal</label>
+          <input type="text" id="txt-titulo" placeholder="El cuidado que tus uñas merecen">
+        </div>
+        <div class="text-field">
+          <label>Descripción</label>
+          <textarea id="txt-descripcion" placeholder="Elige tu servicio y agenda tu hora en minutos..."></textarea>
+        </div>
+        <div class="text-field">
+          <label>Eyebrow (texto pequeño arriba del título)</label>
+          <input type="text" id="txt-eyebrow" placeholder="Nail Studio · Santiago">
+        </div>
+      </div>
+    </div>
+
+    <!-- Servicios -->
+    <div class="section-card">
+      <div class="section-header">
+        <h2><i class="ti ti-sparkles"></i> Servicios y precios</h2>
+        <button class="btn btn-sm" onclick="agregarServicio()"><i class="ti ti-plus"></i> Agregar</button>
+      </div>
+      <div class="section-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr 120px 100px auto;gap:10px;margin-bottom:8px;">
+          <span style="font-size:11px;color:var(--text-secondary);font-weight:500;">NOMBRE</span>
+          <span style="font-size:11px;color:var(--text-secondary);font-weight:500;">DESCRIPCIÓN</span>
+          <span style="font-size:11px;color:var(--text-secondary);font-weight:500;">PRECIO</span>
+          <span style="font-size:11px;color:var(--text-secondary);font-weight:500;">DURACIÓN</span>
+          <span></span>
+        </div>
+        <div id="servicios-list"></div>
+      </div>
+    </div>
+
+    <!-- Horarios -->
+    <div class="section-card">
+      <div class="section-header">
+        <h2><i class="ti ti-clock"></i> Horarios disponibles</h2>
+      </div>
+      <div class="section-body">
+        <div class="horarios-grid" id="horarios-grid"></div>
+        <div class="add-hora">
+          <input type="time" id="nueva-hora">
+          <button class="btn btn-sm" onclick="agregarHora()"><i class="ti ti-plus"></i> Agregar hora</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="save-bar">
+    <p>Los cambios se aplican automáticamente en la página</p>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="save-status" id="save-status"></span>
+      <button class="btn btn-sm" onclick="guardar()"><i class="ti ti-device-floppy"></i> Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDA0bX9iyxNVvh-zISWZeLisKuR0sTOHjM",
+    authDomain: "lolitasnails-77708.firebaseapp.com",
+    databaseURL: "https://lolitasnails-77708-default-rtdb.firebaseio.com",
+    projectId: "lolitasnails-77708",
+    storageBucket: "lolitasnails-77708.firebasestorage.app",
+    messagingSenderId: "425917930677",
+    appId: "1:425917930677:web:d7a4ddc8d5ded3a6b5b2fc"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const ADMIN_PASS = "lolitas2026";
+
+  let config = {
+    textos: { titulo: "El cuidado que tus uñas merecen", descripcion: "Elige tu servicio y agenda tu hora en minutos. Atendemos con dedicación y cariño.", eyebrow: "Nail Studio · Santiago" },
+    servicios: [
+      { nombre: "Manicura clásica", precio: "$8.990", duracion: "45 min", descripcion: "Lima, cutícula y esmaltado tradicional de larga duración" },
+      { nombre: "Semipermanente", precio: "$14.990", duracion: "60 min", descripcion: "Esmalte curado con luz UV que dura hasta 3 semanas" },
+      { nombre: "Uñas acrílicas", precio: "$22.990", duracion: "90 min", descripcion: "Extensiones moldeadas y personalizadas a tu gusto" },
+      { nombre: "Nail art", precio: "$18.990", duracion: "75 min", descripcion: "Diseños únicos y creativos para expresar tu estilo" },
+      { nombre: "Pedicura completa", precio: "$16.990", duracion: "60 min", descripcion: "Hidratación, exfoliación, lima y esmaltado de pies" },
+      { nombre: "Retiro + remodelado", precio: "$19.990", duracion: "80 min", descripcion: "Retiro seguro del esmalte anterior y nueva aplicación" }
+    ],
+    horarios: ["09:00","10:00","11:00","12:00","14:00","15:00","16:00","17:00","18:00"]
+  };
+
+  window.login = function() {
+    const pass = document.getElementById('passInput').value;
+    if (pass === ADMIN_PASS) {
+      document.getElementById('loginWrap').style.display = 'none';
+      document.getElementById('panel').style.display = 'block';
+      cargarDatos();
+    } else {
+      document.getElementById('loginError').textContent = 'Contraseña incorrecta';
+    }
+  };
+
+  window.logout = function() {
+    document.getElementById('panel').style.display = 'none';
+    document.getElementById('loginWrap').style.display = 'flex';
+    document.getElementById('passInput').value = '';
+  };
+
+  async function cargarDatos() {
+    try {
+      const snap = await get(ref(db, 'config'));
+      if (snap.exists()) config = snap.val();
+    } catch(e) {}
+    renderTodo();
+  }
+
+  function renderTodo() {
+    document.getElementById('txt-titulo').value = config.textos?.titulo || '';
+    document.getElementById('txt-descripcion').value = config.textos?.descripcion || '';
+    document.getElementById('txt-eyebrow').value = config.textos?.eyebrow || '';
+    renderServicios();
+    renderHorarios();
+  }
+
+  function renderServicios() {
+    const list = document.getElementById('servicios-list');
+    list.innerHTML = '';
+    (config.servicios || []).forEach((s, i) => {
+      const row = document.createElement('div');
+      row.className = 'service-row';
+      row.style.gridTemplateColumns = '1fr 1fr 120px 100px auto';
+      row.innerHTML = `
+        <input type="text" value="${s.nombre}" placeholder="Nombre del servicio" onchange="updateServicio(${i},'nombre',this.value)">
+        <input type="text" value="${s.descripcion || ''}" placeholder="Descripción corta" onchange="updateServicio(${i},'descripcion',this.value)">
+        <input type="text" value="${s.precio}" placeholder="$0.000" onchange="updateServicio(${i},'precio',this.value)">
+        <input type="text" value="${s.duracion}" placeholder="60 min" onchange="updateServicio(${i},'duracion',this.value)">
+        <button class="remove-btn" onclick="eliminarServicio(${i})"><i class="ti ti-trash"></i></button>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function renderHorarios() {
+    const grid = document.getElementById('horarios-grid');
+    grid.innerHTML = '';
+    (config.horarios || []).sort().forEach(h => {
+      const chip = document.createElement('div');
+      chip.className = 'hora-chip';
+      chip.innerHTML = `<span>${h}</span><button onclick="eliminarHora('${h}')">×</button>`;
+      grid.appendChild(chip);
+    });
+  }
+
+  window.updateServicio = function(i, campo, val) {
+    config.servicios[i][campo] = val;
+  };
+
+  window.agregarServicio = function() {
+    config.servicios.push({ nombre: '', descripcion: '', precio: '', duracion: '' });
+    renderServicios();
+  };
+
+  window.eliminarServicio = function(i) {
+    config.servicios.splice(i, 1);
+    renderServicios();
+  };
+
+  window.agregarHora = function() {
+    const h = document.getElementById('nueva-hora').value;
+    if (!h) return;
+    if (!config.horarios.includes(h)) {
+      config.horarios.push(h);
+      renderHorarios();
+    }
+    document.getElementById('nueva-hora').value = '';
+  };
+
+  window.eliminarHora = function(h) {
+    config.horarios = config.horarios.filter(x => x !== h);
+    renderHorarios();
+  };
+
+  window.guardar = async function() {
+    config.textos = {
+      titulo: document.getElementById('txt-titulo').value,
+      descripcion: document.getElementById('txt-descripcion').value,
+      eyebrow: document.getElementById('txt-eyebrow').value
+    };
+    const status = document.getElementById('save-status');
+    status.textContent = 'Guardando...';
+    try {
+      await set(ref(db, 'config'), config);
+      status.textContent = '✓ Guardado correctamente';
+      showToast('✓ Cambios guardados');
+      setTimeout(() => status.textContent = '', 3000);
+    } catch(e) {
+      status.textContent = '✗ Error al guardar';
+    }
+  };
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 2500);
+  }
+</script>
+
+</body>
+</html>
