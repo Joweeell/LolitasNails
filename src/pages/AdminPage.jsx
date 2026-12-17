@@ -8,6 +8,7 @@ import {
 import { DEFAULT_CONFIG } from '../data/defaultConfig.js';
 import { fetchAdminDashboard } from '../services/adminDashboard.js';
 import { auth, fetchSiteConfig, saveSiteConfig } from '../services/firebase.js';
+import { WEEKDAYS } from '../utils/availabilityDays.js';
 
 const currencyFormatter = new Intl.NumberFormat('es-CL', {
   style: 'currency',
@@ -40,6 +41,9 @@ function mergeConfig(remoteConfig) {
     ...remoteConfig,
     textos: { ...DEFAULT_CONFIG.textos, ...remoteConfig?.textos },
     servicios: remoteConfig?.servicios || DEFAULT_CONFIG.servicios,
+    diasDisponibles: Array.isArray(remoteConfig?.diasDisponibles)
+      ? remoteConfig.diasDisponibles
+      : DEFAULT_CONFIG.diasDisponibles,
     horarios: remoteConfig?.horarios || DEFAULT_CONFIG.horarios,
   };
 }
@@ -231,6 +235,19 @@ export default function AdminPage() {
       ...current,
       horarios: current.horarios.filter((slot) => slot !== time),
     }));
+  }
+
+  function toggleAvailableDay(day) {
+    setConfig((current) => {
+      const currentDays = current.diasDisponibles;
+      if (currentDays.includes(day) && currentDays.length === 1) return current;
+      return {
+        ...current,
+        diasDisponibles: currentDays.includes(day)
+          ? currentDays.filter((availableDay) => availableDay !== day)
+          : [...currentDays, day],
+      };
+    });
   }
 
   async function save() {
@@ -464,6 +481,29 @@ export default function AdminPage() {
                 </button>
               </div>
             ))}
+          </div>
+        </section>
+
+        <section className="section-card">
+          <div className="section-header"><h2><i className="ti ti-calendar" /> Días disponibles</h2></div>
+          <div className="section-body">
+            <p className="availability-help">Selecciona los días en que aceptas reservas.</p>
+            <div className="days-grid">
+              {WEEKDAYS.map((day) => {
+                const isSelected = config.diasDisponibles.includes(day.value);
+                return (
+                  <label className="day-option" key={day.value}>
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      disabled={isSelected && config.diasDisponibles.length === 1}
+                      onChange={() => toggleAvailableDay(day.value)}
+                    />
+                    {day.label}
+                  </label>
+                );
+              })}
+            </div>
           </div>
         </section>
 

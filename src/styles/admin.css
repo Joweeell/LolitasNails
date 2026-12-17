@@ -264,7 +264,32 @@
     :root[data-theme='dark'] .hora-chip button { color: #a99da5; }
     .remove-btn:hover { color: #e74c3c; }
 
-    /* Horarios */
+    /* Días y horarios */
+    .availability-help {
+      color: var(--text-secondary);
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .days-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .day-option {
+      align-items: center;
+      background: var(--bg-secondary);
+      border: 0.5px solid var(--border);
+      border-radius: 20px;
+      cursor: pointer;
+      display: inline-flex;
+      font-size: 13px;
+      gap: 7px;
+      padding: 7px 12px;
+    }
+    .day-option input {
+      accent-color: var(--accent);
+      margin: 0;
+    }
     .horarios-grid {
       display: flex;
       flex-wrap: wrap;

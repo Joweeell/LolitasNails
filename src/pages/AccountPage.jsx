@@ -11,6 +11,7 @@ import {
   rescheduleCustomerAppointment,
 } from '../services/customerAppointments.js';
 import { canManageAppointment } from '../utils/appointmentPolicy.js';
+import { isAvailableDate } from '../utils/availabilityDays.js';
 import { formatChileanPhone, getChileanLocalNumber } from '../utils/phone.js';
 import {
   loginCustomer,
@@ -87,7 +88,7 @@ function authErrorMessage(error) {
   return messages[error.code] || error.message || 'No se pudo completar la solicitud.';
 }
 
-function AppointmentCard({ appointment, user, schedule, onChanged }) {
+function AppointmentCard({ appointment, user, schedule, openDays, onChanged }) {
   const [isRescheduling, setIsRescheduling] = useState(false);
   const [newDate, setNewDate] = useState('');
   const [newTime, setNewTime] = useState('');
@@ -99,7 +100,7 @@ function AppointmentCard({ appointment, user, schedule, onChanged }) {
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
-    if (!isRescheduling || !newDate) {
+    if (!isRescheduling || !newDate || !isAvailableDate(newDate, openDays)) {
       setAvailableTimes([]);
       return undefined;
     }
@@ -122,7 +123,7 @@ function AppointmentCard({ appointment, user, schedule, onChanged }) {
     return () => {
       active = false;
     };
-  }, [isRescheduling, newDate, schedule]);
+  }, [isRescheduling, newDate, schedule, openDays]);
 
   async function cancel() {
     setBusy(true);
@@ -157,6 +158,10 @@ function AppointmentCard({ appointment, user, schedule, onChanged }) {
     event.preventDefault();
     if (!newDate || !newTime) {
       setError('Selecciona una fecha y una hora disponibles.');
+      return;
+    }
+    if (!isAvailableDate(newDate, openDays)) {
+      setError('El estudio no atiende ese día. Elige otra fecha.');
       return;
     }
 
@@ -245,7 +250,7 @@ function AppointmentCard({ appointment, user, schedule, onChanged }) {
               type="date"
               min={localDateKey()}
               value={newDate}
-              onChange={(event) => { setNewDate(event.target.value); setNewTime(''); }}
+              onChange={(event) => { setNewDate(event.target.value); setNewTime(''); setError(''); }}
               required
             />
           </label>
@@ -254,7 +259,7 @@ function AppointmentCard({ appointment, user, schedule, onChanged }) {
             <select
               value={newTime}
               onChange={(event) => setNewTime(event.target.value)}
-              disabled={!newDate || loadingTimes}
+              disabled={!newDate || !isAvailableDate(newDate, openDays) || loadingTimes}
               required
             >
               <option value="">{loadingTimes ? 'Consultando...' : 'Elige una hora'}</option>
@@ -265,9 +270,16 @@ function AppointmentCard({ appointment, user, schedule, onChanged }) {
               ))}
             </select>
           </label>
-          <button className="account-button" type="submit" disabled={busy || loadingTimes || !newTime}>
+          <button
+            className="account-button"
+            type="submit"
+            disabled={busy || loadingTimes || !newTime || !isAvailableDate(newDate, openDays)}
+          >
             {busy ? 'Guardando...' : 'Confirmar cambio'}
           </button>
+          {newDate && !isAvailableDate(newDate, openDays) && (
+            <p className="account-error" role="alert">El estudio no atiende ese día. Elige otra fecha.</p>
+          )}
         </form>
       )}
       {error && <p className="account-error" role="alert">{error}</p>}
@@ -301,6 +313,7 @@ export default function AccountPage() {
   const [profileForm, setProfileForm] = useState({ nombre: '', telefono: '' });
   const [appointments, setAppointments] = useState([]);
   const [schedule, setSchedule] = useState(DEFAULT_CONFIG.horarios);
+  const [openDays, setOpenDays] = useState(DEFAULT_CONFIG.diasDisponibles);
   const [appointmentsLoading, setAppointmentsLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [resetBusy, setResetBusy] = useState(false);
@@ -350,6 +363,7 @@ export default function AccountPage() {
         if (!active) return;
         setAppointments(customerAppointments);
         if (config?.horarios?.length) setSchedule(config.horarios);
+        if (Array.isArray(config?.diasDisponibles)) setOpenDays(config.diasDisponibles);
       })
       .catch((requestError) => {
         console.error('No se pudieron cargar las reservas del cliente:', requestError);
@@ -571,6 +585,7 @@ export default function AccountPage() {
                       appointment={appointment}
                       user={user}
                       schedule={schedule}
+                      openDays={openDays}
                       onChanged={refreshAppointments}
                     />
                   ))}

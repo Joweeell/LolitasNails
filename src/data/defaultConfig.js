@@ -1,3 +1,5 @@
+import { DEFAULT_OPEN_DAYS } from '../utils/availabilityDays.js';
+
 export const DEFAULT_CONFIG = {
   textos: {
     titulo: 'El cuidado que tus uñas merecen',
@@ -43,6 +45,7 @@ export const DEFAULT_CONFIG = {
       descripcion: 'Retiro seguro del esmalte anterior y nueva aplicación',
     },
   ],
+  diasDisponibles: [...DEFAULT_OPEN_DAYS],
   horarios: ['09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00', '18:00'],
 };
 

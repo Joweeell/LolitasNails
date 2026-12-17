@@ -11,6 +11,7 @@ import {
   createCustomerAppointment,
   getAvailableTimes,
 } from '../services/customerAppointments.js';
+import { isAvailableDate } from '../utils/availabilityDays.js';
 import { formatChileanPhone, getChileanLocalNumber } from '../utils/phone.js';
 
 const FORMSPREE_URL = 'https://formspree.io/f/xaqzlbvn';
@@ -30,6 +31,9 @@ function mergeConfig(remoteConfig) {
     ...remoteConfig,
     textos: { ...DEFAULT_CONFIG.textos, ...remoteConfig?.textos },
     servicios: remoteConfig?.servicios?.length ? remoteConfig.servicios : DEFAULT_CONFIG.servicios,
+    diasDisponibles: Array.isArray(remoteConfig?.diasDisponibles)
+      ? remoteConfig.diasDisponibles
+      : DEFAULT_CONFIG.diasDisponibles,
     horarios: remoteConfig?.horarios?.length ? remoteConfig.horarios : DEFAULT_CONFIG.horarios,
   };
 }
@@ -74,6 +78,7 @@ export default function HomePage() {
       altFormat: 'l, j \\de F',
       minDate: 'today',
       disableMobile: true,
+      disable: [(date) => !config.diasDisponibles.includes(date.getDay())],
       onChange: (_dates, dateString) => {
         setFecha(dateString);
         setHora('');
@@ -81,7 +86,14 @@ export default function HomePage() {
     });
 
     return () => picker.destroy();
-  }, [user]);
+  }, [user, config.diasDisponibles]);
+
+  useEffect(() => {
+    if (fecha && !isAvailableDate(fecha, config.diasDisponibles)) {
+      setFecha('');
+      setHora('');
+    }
+  }, [fecha, config.diasDisponibles]);
 
   useEffect(() => {
     let active = true;
