@@ -71,3 +71,42 @@ test('keeps all upcoming reservations available to the day filter', () => {
 
   assert.equal(dashboard.upcomingAppointments.length, 10);
 });
+
+test('counts duplicate Firebase UIDs as one customer when their email matches', () => {
+  const now = new Date(2026, 11, 17, 9);
+  const reservations = {
+    firstUid: {
+      first: appointmentAt(new Date(2026, 11, 18, 12), {
+        email: 'oswelandrade@outlook.es',
+        telefono: '+56948941658',
+      }),
+    },
+    duplicateUid: {
+      second: appointmentAt(new Date(2026, 11, 19, 12), {
+        email: '  OSWELANDRADE@OUTLOOK.ES ',
+        telefono: '948941658',
+      }),
+    },
+    otherUid: {
+      third: appointmentAt(new Date(2026, 11, 20, 12), {
+        email: 'otra.persona@example.com',
+      }),
+    },
+  };
+
+  assert.equal(buildAdminDashboard(reservations, now).customerCount, 2);
+});
+
+test('uses the normalized phone number when a reservation has no email', () => {
+  const now = new Date(2026, 11, 17, 9);
+  const reservations = {
+    firstUid: {
+      first: appointmentAt(new Date(2026, 11, 18, 12), { telefono: '+56 9 4894 1658' }),
+    },
+    duplicateUid: {
+      second: appointmentAt(new Date(2026, 11, 19, 12), { telefono: '9 4894 1658' }),
+    },
+  };
+
+  assert.equal(buildAdminDashboard(reservations, now).customerCount, 1);
+});

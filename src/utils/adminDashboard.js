@@ -10,6 +10,15 @@ function getPriceAmount(price) {
   return Number.isFinite(amount) ? amount : 0;
 }
 
+function getCustomerKey(appointment) {
+  const email = String(appointment.email || '').trim().toLowerCase();
+  if (email) return `email:${email}`;
+
+  const phone = String(appointment.telefono || '').replace(/\D/g, '');
+  const localPhone = phone.startsWith('56') && phone.length > 9 ? phone.slice(2) : phone;
+  return localPhone ? `phone:${localPhone}` : `uid:${appointment.uid}`;
+}
+
 export function buildAdminDashboard(reservationsByCustomer, now = new Date()) {
   const appointments = Object.entries(reservationsByCustomer || {}).flatMap(([uid, records]) =>
     Object.entries(records || {})
@@ -53,7 +62,7 @@ export function buildAdminDashboard(reservationsByCustomer, now = new Date()) {
       (total, appointment) => total + getPriceAmount(appointment.precio),
       0,
     ),
-    customerCount: new Set(upcomingAppointments.map((appointment) => appointment.uid)).size,
+    customerCount: new Set(upcomingAppointments.map(getCustomerKey)).size,
     popularServices,
     upcomingAppointments,
   };
