@@ -1,0 +1,36 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "config": {
+      ".read": true,
+      ".write": "auth != null && auth.token.admin === true"
+    },
+    "profiles": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && newData.child('email').val() === auth.token.email",
+        ".validate": "!newData.exists() || newData.hasChildren(['nombre', 'telefono', 'email'])"
+      }
+    },
+    "availability": {
+      "$dateKey": {
+        ".read": "auth != null",
+        "$time": {
+          ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid && root.child('reservations').child(auth.uid).child(newData.child('appointmentId').val()).exists() && ((root.child('reservations').child(auth.uid).child(newData.child('appointmentId').val()).child('status').val() === 'pending' && root.child('reservations').child(auth.uid).child(newData.child('appointmentId').val()).child('dateKey').val() === $dateKey && root.child('reservations').child(auth.uid).child(newData.child('appointmentId').val()).child('hora').val() === $time) || (root.child('reservations').child(auth.uid).child(newData.child('appointmentId').val()).child('status').val() === 'rescheduling' && root.child('reservations').child(auth.uid).child(newData.child('appointmentId').val()).child('requestedDateKey').val() === $dateKey && root.child('reservations').child(auth.uid).child(newData.child('appointmentId').val()).child('requestedHora').val() === $time))) || (data.child('uid').val() === auth.uid && (!newData.exists() || (newData.child('uid').val() === auth.uid && newData.child('appointmentId').val() === data.child('appointmentId').val()))))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['uid', 'appointmentId']) && newData.child('uid').val() === auth.uid)"
+        }
+      }
+    },
+    "reservations": {
+      ".read": "auth != null && auth.token.admin === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$appointmentId": {
+          ".write": "auth != null && auth.uid === $uid && ((!data.exists() && newData.child('status').val() === 'pending' && newData.child('startsAt').val() > now) || (data.exists() && ((data.child('status').val() === 'pending' && (!newData.exists() || newData.child('status').val() === 'confirmed')) || data.child('modifiableUntil').val() > now)))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['nombre', 'telefono', 'email', 'servicio', 'precio', 'dateKey', 'fecha', 'hora', 'startsAt', 'modifiableUntil', 'status', 'createdAt', 'updatedAt']) && newData.child('startsAt').isNumber() && newData.child('modifiableUntil').isNumber() && newData.child('modifiableUntil').val() === newData.child('startsAt').val() - 86400000)"
+        }
+      }
+    }
+  }
+}
