@@ -169,17 +169,20 @@ export default function HomePage() {
         dateKey: fecha,
       });
 
-      const ownerMessage = encodeURIComponent(
-        `💅🎨 *Nueva reserva LolitasNails*\n\n` +
-        `👩 *Cliente:* ${nombre}\n` +
-        `📲 *Teléfono:* ${telefono}\n` +
-        `✨ *Servicio:* ${selectedService.nombre}\n` +
-        `💵 *Precio:* ${selectedService.precio}\n` +
-        `🗓️ *Fecha:* ${fechaFormateada}\n` +
-        `⏰ *Hora:* ${hora}\n` +
-        (nota ? `📝 *Nota:* ${nota}` : ''),
-      );
-      setWhatsappUrl(`https://wa.me/${OWNER_WHATSAPP}?text=${ownerMessage}`);
+      const ownerMessage = [
+        '💅 *Nueva reserva - Lolitas Nails*',
+        '',
+        `👤 *Cliente:* ${nombre}`,
+        `📞 *Teléfono:* ${payload.telefono}`,
+        `💖 *Servicio:* ${selectedService.nombre}`,
+        `💰 *Precio:* ${selectedService.precio}`,
+        `📅 *Fecha:* ${fechaFormateada}`,
+        `🕒 *Hora:* ${hora}`,
+        ...(nota ? [`📝 *Nota:* ${nota}`] : []),
+      ].join('\n');
+      const whatsappUrl = new URL(`https://wa.me/${OWNER_WHATSAPP}`);
+      whatsappUrl.searchParams.set('text', ownerMessage);
+      setWhatsappUrl(whatsappUrl.toString());
       setSuccessDetail(
         `${selectedService.nombre} · ${fechaFormateada} a las ${hora} — ¡Te esperamos, ${nombre}!`,
       );
