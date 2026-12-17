@@ -41,6 +41,9 @@ export function buildAdminDashboard(reservationsByCustomer, now = new Date()) {
   const popularServices = [...serviceCounts.entries()]
     .map(([name, count]) => ({ name, count }))
     .sort((first, second) => second.count - first.count || first.name.localeCompare(second.name, 'es'));
+  const upcomingAppointments = confirmedAppointments
+    .filter((appointment) => appointment.startsAt >= now.getTime())
+    .sort((first, second) => first.startsAt - second.startsAt);
 
   return {
     todayCount: confirmedAppointments.filter(
@@ -50,10 +53,8 @@ export function buildAdminDashboard(reservationsByCustomer, now = new Date()) {
       (total, appointment) => total + getPriceAmount(appointment.precio),
       0,
     ),
-    customerCount: new Set(confirmedAppointments.map((appointment) => appointment.uid)).size,
+    customerCount: new Set(upcomingAppointments.map((appointment) => appointment.uid)).size,
     popularServices,
-    upcomingAppointments: confirmedAppointments
-      .filter((appointment) => appointment.startsAt >= now.getTime())
-      .sort((first, second) => first.startsAt - second.startsAt),
+    upcomingAppointments,
   };
 }

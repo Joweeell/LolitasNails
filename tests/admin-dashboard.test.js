@@ -32,6 +32,9 @@ test('builds today, monthly income, service popularity, and customer metrics', (
     customerTwo: {
       cancelled: appointmentAt(new Date(2026, 11, 18, 11), { status: 'cancelled' }),
     },
+    customerPast: {
+      reservation: appointmentAt(new Date(2026, 10, 30, 11)),
+    },
   };
 
   const dashboard = buildAdminDashboard(reservations, now);

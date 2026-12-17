@@ -355,9 +355,9 @@ export default function AdminPage() {
               <small>Estimado por citas confirmadas</small>
             </article>
             <article className="dashboard-metric">
-              <span>Clientes con reservas</span>
+              <span>Clientes con próximas reservas</span>
               <strong>{dashboardLoading ? '…' : dashboard?.customerCount ?? '—'}</strong>
-              <small>Clientes únicos con reservas confirmadas</small>
+              <small>Cuentas únicas con cita futura</small>
             </article>
             <article className="dashboard-metric">
               <span>Próximas citas</span>
