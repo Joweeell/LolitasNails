@@ -170,15 +170,15 @@ export default function HomePage() {
       });
 
       const ownerMessage = [
-        '💅 *Nueva reserva - Lolitas Nails*',
+        'NUEVA RESERVA - LOLITAS NAILS',
         '',
-        `👤 *Cliente:* ${nombre}`,
-        `📞 *Teléfono:* ${payload.telefono}`,
-        `💖 *Servicio:* ${selectedService.nombre}`,
-        `💰 *Precio:* ${selectedService.precio}`,
-        `📅 *Fecha:* ${fechaFormateada}`,
-        `🕒 *Hora:* ${hora}`,
-        ...(nota ? [`📝 *Nota:* ${nota}`] : []),
+        `Cliente: ${nombre}`,
+        `Teléfono: ${payload.telefono}`,
+        `Servicio: ${selectedService.nombre}`,
+        `Precio: ${selectedService.precio}`,
+        `Fecha: ${fechaFormateada}`,
+        `Hora: ${hora}`,
+        ...(nota ? [`Nota: ${nota}`] : []),
       ].join('\n');
       const whatsappUrl = new URL(`https://wa.me/${OWNER_WHATSAPP}`);
       whatsappUrl.searchParams.set('text', ownerMessage);
