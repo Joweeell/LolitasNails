@@ -457,6 +457,19 @@
   :root[data-theme='dark'] .flatpickr-current-month,
   :root[data-theme='dark'] .flatpickr-weekday,
   :root[data-theme='dark'] .flatpickr-day { color: var(--text-primary); }
+  :root .flatpickr-day.flatpickr-disabled,
+  :root .flatpickr-day.flatpickr-disabled:hover,
+  :root .flatpickr-day.flatpickr-disabled:focus {
+    background: transparent;
+    border-color: transparent;
+    color: #948a91;
+    cursor: not-allowed;
+  }
+  :root[data-theme='dark'] .flatpickr-day.flatpickr-disabled,
+  :root[data-theme='dark'] .flatpickr-day.flatpickr-disabled:hover,
+  :root[data-theme='dark'] .flatpickr-day.flatpickr-disabled:focus {
+    color: #81757e;
+  }
   :root[data-theme='dark'] .flatpickr-day:hover,
   :root[data-theme='dark'] .flatpickr-day:focus { background: var(--bg-secondary); border-color: var(--border); }
   :root[data-theme='dark'] .flatpickr-day.selected,

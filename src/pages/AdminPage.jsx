@@ -357,7 +357,7 @@ export default function AdminPage() {
             <article className="dashboard-metric">
               <span>Clientes con reservas</span>
               <strong>{dashboardLoading ? '…' : dashboard?.customerCount ?? '—'}</strong>
-              <small>Clientes únicos registrados</small>
+              <small>Clientes únicos con reservas confirmadas</small>
             </article>
             <article className="dashboard-metric">
               <span>Próximas citas</span>

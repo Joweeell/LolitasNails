@@ -50,7 +50,7 @@ export function buildAdminDashboard(reservationsByCustomer, now = new Date()) {
       (total, appointment) => total + getPriceAmount(appointment.precio),
       0,
     ),
-    customerCount: new Set(appointments.map((appointment) => appointment.uid)).size,
+    customerCount: new Set(confirmedAppointments.map((appointment) => appointment.uid)).size,
     popularServices,
     upcomingAppointments: confirmedAppointments
       .filter((appointment) => appointment.startsAt >= now.getTime())

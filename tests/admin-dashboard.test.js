@@ -38,7 +38,7 @@ test('builds today, monthly income, service popularity, and customer metrics', (
 
   assert.equal(dashboard.todayCount, 1);
   assert.equal(dashboard.monthlyIncome, 23980);
-  assert.equal(dashboard.customerCount, 2);
+  assert.equal(dashboard.customerCount, 1);
   assert.deepEqual(dashboard.popularServices, [
     { name: 'Manicura clásica', count: 1 },
     { name: 'Semipermanente', count: 1 },
